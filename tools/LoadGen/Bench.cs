@@ -1,0 +1,152 @@
+using System.Globalization;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.Json;
+
+namespace LoadGen;
+
+public sealed record Run(
+    string Scenario, bool Enabled, int Repetition, int Requests, double P50Ms, double P95Ms, double P99Ms,
+    double ErrorPercent, double PartialPercent, double CallsPerRequest, double DriftCallsPerRequest,
+    double GeneratorLagP99Ms);
+
+public static class Bench
+{
+    private const int FakePort = 8122;
+    private const int GatewayPort = 8123;
+
+    // Long enough for the JIT to settle and for HttpClient to build its connection pool.
+    private const int WarmupSeconds = 8;
+
+    public static async Task RunAsync(string root, int repetitions, int seconds, string? only)
+    {
+        var scenarios = Scenario.All.Where(s => only is null || s.Key == only).ToArray();
+        if (scenarios.Length == 0)
+            throw new ArgumentException($"Unknown scenario '{only}'.");
+
+        await using var fakes = await ServerProcess.StartAsync(
+            root, "FakeProviders", FakePort, new Dictionary<string, string>(), "/admin/providers");
+        var runs = new List<Run>();
+
+        for (var rep = 1; rep <= repetitions; rep++)
+        {
+            foreach (var scenario in scenarios)
+            {
+                // Alternate which variant goes first so drift in machine load does not favour one side.
+                foreach (var enabled in rep % 2 == 1 ? new[] { false, true } : [true, false])
+                {
+                    var run = await MeasureAsync(root, fakes.Http, scenario, enabled, rep, seconds);
+                    runs.Add(run);
+                    Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                        $"rep {rep} {scenario.Key,-15} {(enabled ? "on " : "off")} n={run.Requests} " +
+                        $"p50={run.P50Ms:F0} p95={run.P95Ms:F0} p99={run.P99Ms:F0} err={run.ErrorPercent:F2}% " +
+                        $"partial={run.PartialPercent:F1}% calls/req={run.CallsPerRequest:F2} " +
+                        $"lag99={run.GeneratorLagP99Ms:F0}"));
+                }
+            }
+        }
+
+        Write(root, scenarios, runs, repetitions, seconds);
+    }
+
+    private static async Task<Run> MeasureAsync(
+        string root, HttpClient fakes, Scenario scenario, bool enabled, int rep, int seconds)
+    {
+        var settings = new Dictionary<string, string>(scenario.Settings)
+        {
+            [scenario.Toggle] = enabled ? "true" : "false",
+            ["Gateway__RateLimit__Enabled"] = "false",
+        };
+        for (var i = 0; i < Scenario.Providers.Length; i++)
+            settings[$"Gateway__Providers__{i}__Url"] =
+                $"http://127.0.0.1:{FakePort}/providers/{Scenario.Providers[i]}";
+
+        // A fresh gateway each time: no breaker history, cache entries or hedge budget carries over.
+        await using var gateway = await ServerProcess.StartAsync(root, "FanoutGateway", GatewayPort, settings, "/healthz");
+
+        // Warm up JIT and connections against healthy providers, then switch the faults on.
+        await FakeAdmin.ConfigureAsync(fakes, scenario.Healthy, null, rep);
+        // Different searches from the measured run, so that nothing it asks for is already cached.
+        await Load.RunAsync(gateway.Http, scenario.Workload, TimeSpan.FromSeconds(WarmupSeconds), rep, firstKey: 10_000);
+        await FakeAdmin.ConfigureAsync(fakes, scenario.Healthy, scenario.FaultyDrift, rep);
+
+        var samples = await Load.RunAsync(gateway.Http, scenario.Workload, TimeSpan.FromSeconds(seconds), rep);
+        var calls = await FakeAdmin.CallsAsync(fakes);
+        var latencies = samples.Select(s => s.LatencyMs).ToList();
+
+        return new Run(
+            scenario.Key, enabled, rep, samples.Count,
+            Load.Percentile(latencies, 0.50), Load.Percentile(latencies, 0.95), Load.Percentile(latencies, 0.99),
+            100.0 * samples.Count(s => s.Error) / samples.Count,
+            100.0 * samples.Count(s => s.Partial) / samples.Count,
+            (double)calls.Values.Sum() / samples.Count,
+            (double)calls["drift"] / samples.Count,
+            Load.Percentile(samples.Select(s => s.LagMs), 0.99));
+    }
+
+    private static readonly (string Name, Func<Run, double> Value, string Format)[] Metrics =
+    [
+        ("p50 ms", r => r.P50Ms, "F0"),
+        ("p95 ms", r => r.P95Ms, "F0"),
+        ("p99 ms", r => r.P99Ms, "F0"),
+        ("error %", r => r.ErrorPercent, "F2"),
+        ("partial %", r => r.PartialPercent, "F1"),
+        ("downstream calls / request", r => r.CallsPerRequest, "F2"),
+        ("calls to the faulty provider / request", r => r.DriftCallsPerRequest, "F2"),
+    ];
+
+    private static void Write(string root, Scenario[] scenarios, List<Run> runs, int repetitions, int seconds)
+    {
+        var text = new StringBuilder();
+        text.AppendLine("# Benchmark results").AppendLine();
+        text.AppendLine(
+            $"Generated by `tools/LoadGen` on {DateTime.UtcNow:yyyy-MM-dd}: {RuntimeInformation.OSDescription}, " +
+            $"{Environment.ProcessorCount} logical CPUs, {RuntimeInformation.FrameworkDescription}. " +
+            $"{repetitions} repetitions of {seconds} s per variant after a {WarmupSeconds} s warm-up, fresh gateway process each time, " +
+            "variant order alternating. Each cell is the " +
+            "median of the repetitions, with the minimum and maximum in brackets. Providers are synthetic.");
+
+        foreach (var scenario in scenarios)
+        {
+            text.AppendLine().AppendLine($"## {scenario.Title}").AppendLine().AppendLine(scenario.Conditions).AppendLine();
+            text.AppendLine("| metric | off | on |").AppendLine("|---|---|---|");
+            foreach (var (name, value, format) in Metrics)
+            {
+                if (scenario.FaultyDrift is null && name.StartsWith("calls to the faulty", StringComparison.Ordinal))
+                    continue;
+
+                string Cell(bool enabled)
+                {
+                    var v = runs.Where(r => r.Scenario == scenario.Key && r.Enabled == enabled).Select(value).ToList();
+                    string F(double x) => x.ToString(format, CultureInfo.InvariantCulture);
+                    return $"{F(Median(v))} ({F(v.Min())} - {F(v.Max())})";
+                }
+
+                text.AppendLine($"| {name} | {Cell(false)} | {Cell(true)} |");
+            }
+        }
+
+        var lag = runs.Max(r => r.GeneratorLagP99Ms);
+        text.AppendLine().AppendLine(string.Create(CultureInfo.InvariantCulture,
+            $"Worst p99 send lag of the load generator across all runs: {lag:F0} ms."));
+
+        // A partial run must not overwrite the published results.
+        var complete = scenarios.Length == Scenario.All.Length && repetitions >= 3;
+        var directory = Path.Combine(root, complete ? "docs/benchmarks" : "bench-out");
+        Directory.CreateDirectory(directory);
+        File.WriteAllText(Path.Combine(directory, "results.md"), text.ToString());
+        File.WriteAllText(Path.Combine(directory, "runs.json"),
+            JsonSerializer.Serialize(runs, new JsonSerializerOptions { WriteIndented = true }));
+        var chart = Path.Combine(root, complete ? "docs/images" : "bench-out", "benchmark.svg");
+        Directory.CreateDirectory(Path.GetDirectoryName(chart)!);
+        File.WriteAllText(chart, Chart.Render(scenarios, runs));
+        Console.WriteLine($"Wrote {directory}");
+    }
+
+    public static double Median(IReadOnlyList<double> values)
+    {
+        var sorted = values.Order().ToArray();
+        var middle = sorted.Length / 2;
+        return sorted.Length % 2 == 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+    }
+}

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fanout-gateway: live</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --ring: rgba(11,11,11,.10);
+    --p50: #257de0; --p95: #f47230; --p99: #00b894;
+    --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+      --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,.10);
+      --p50: #338ced; --p95: #e76624; --p99: #00a888;
+    }
+  }
+  body { margin: 0; padding: 24px; background: var(--page); color: var(--ink); font: 14px system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  h2 { font-size: 14px; margin: 0 0 8px; }
+  .muted { color: var(--ink-2); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 16px 0; }
+  .card { background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 14px 16px; }
+  .tile b { display: block; font-size: 26px; font-weight: 600; }
+  .legend { display: flex; gap: 16px; margin-bottom: 6px; color: var(--ink-2); }
+  .legend i { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 6px; }
+  .chart { position: relative; }
+  svg { display: block; width: 100%; height: 220px; }
+  svg text { fill: var(--ink-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+  #tip { position: absolute; top: 8px; pointer-events: none; background: var(--surface); border: 1px solid var(--ring); border-radius: 6px; padding: 6px 10px; white-space: nowrap; display: none; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--grid); }
+  th { color: var(--ink-2); font-weight: 500; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  .dot { display: inline-block; margin-right: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>fanout-gateway</h1>
+  <div class="muted" id="status">Connecting...</div>
+
+  <section class="tiles">
+    <div class="card tile"><span class="muted">Requests / s</span><b id="rps">-</b></div>
+    <div class="card tile"><span class="muted">p50 latency</span><b id="p50">-</b></div>
+    <div class="card tile"><span class="muted">p95 latency</span><b id="p95">-</b></div>
+    <div class="card tile"><span class="muted">p99 latency</span><b id="p99">-</b></div>
+    <div class="card tile"><span class="muted">Partial responses</span><b id="partial">-</b></div>
+    <div class="card tile"><span class="muted">Served from cache or shared fetch</span><b id="cache">-</b></div>
+  </section>
+
+  <section class="card">
+    <h2>Request latency, ms <span class="muted">(percentiles of the trailing 60 s, sampled each second)</span></h2>
+    <div class="legend">
+      <span><i style="background:var(--p50)"></i>p50</span>
+      <span><i style="background:var(--p95)"></i>p95</span>
+      <span><i style="background:var(--p99)"></i>p99</span>
+    </div>
+    <div class="chart">
+      <svg id="chart" role="img" aria-label="Latency percentiles over time"></svg>
+      <div id="tip"></div>
+    </div>
+  </section>
+
+  <section class="card scroll" style="margin-top:12px">
+    <h2>Providers <span class="muted">(trailing 60 s; calls include those an open breaker refused)</span></h2>
+    <table>
+      <thead><tr><th>Provider</th><th>Breaker</th><th>Calls</th><th>Failed</th><th>Attempts</th><th>Hedges</th><th>Retries</th><th>p95 ms</th></tr></thead>
+      <tbody id="providers"></tbody>
+    </table>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const history = [];
+const keys = ["p50", "p95", "p99"];
+const breakers = {
+  Closed: ["●", "var(--good)", "closed"],
+  HalfOpen: ["◐", "var(--warning)", "half-open"],
+  Open: ["■", "var(--critical)", "open"],
+};
+const percent = (part, whole) => whole ? (100 * part / whole).toFixed(1) + "%" : "-";
+let hover = null;
+
+function niceMax(value) {
+  const step = 10 ** Math.floor(Math.log10(Math.max(value, 10)));
+  return Math.ceil(Math.max(value, 10) / step) * step;
+}
+
+function draw() {
+  const svg = $("chart"), width = svg.clientWidth, height = 220;
+  const left = 44, right = 40, top = 8, bottom = 20;
+  const max = niceMax(Math.max(0, ...history.map(h => h.p99)));
+  const x = i => left + (width - left - right) * (i + 120 - history.length) / 119;
+  const y = v => top + (height - top - bottom) * (1 - v / max);
+  let out = "";
+  for (let i = 0; i <= 4; i++) {
+    const v = max * i / 4;
+    out += `<line x1="${left}" x2="${width - right}" y1="${y(v)}" y2="${y(v)}" stroke="var(${i ? "--grid" : "--axis"})"/>`;
+    out += `<text x="${left - 6}" y="${y(v) + 4}" text-anchor="end">${Math.round(v)}</text>`;
+  }
+  out += `<text x="${left}" y="${height - 4}">2 min ago</text><text x="${width - right}" y="${height - 4}" text-anchor="end">now</text>`;
+  for (const key of keys) {
+    const points = history.map((h, i) => `${x(i)},${y(h[key])}`).join(" ");
+    out += `<polyline points="${points}" fill="none" stroke="var(--${key})" stroke-width="2" stroke-linejoin="round"/>`;
+  }
+  if (history.length) {
+    // End labels, nudged apart so that close percentiles stay readable.
+    let floor = height - bottom;
+    for (const key of keys) {
+      const at = Math.min(y(history.at(-1)[key]) + 4, floor);
+      out += `<text x="${width - right + 6}" y="${at}">${key}</text>`;
+      floor = at - 12;
+    }
+  }
+  const tip = $("tip");
+  if (hover !== null && history[hover]) {
+    const h = history[hover];
+    out += `<line x1="${x(hover)}" x2="${x(hover)}" y1="${top}" y2="${height - bottom}" stroke="var(--axis)"/>`;
+    tip.textContent = `${history.length - 1 - hover} s ago: ` + keys.map(k => `${k} ${h[k]} ms`).join(", ");
+    tip.style.display = "block";
+    tip.style.left = Math.max(0, Math.min(x(hover) + 8, width - tip.offsetWidth)) + "px";
+  } else {
+    tip.style.display = "none";
+  }
+  svg.innerHTML = out;
+}
+
+$("chart").addEventListener("mousemove", e => {
+  const svg = $("chart"), box = svg.getBoundingClientRect();
+  const slot = Math.round((e.clientX - box.left - 44) / (box.width - 84) * 119) - (120 - history.length);
+  hover = slot >= 0 && slot < history.length ? slot : null;
+  draw();
+});
+$("chart").addEventListener("mouseleave", () => { hover = null; draw(); });
+
+function render(s) {
+  $("rps").textContent = s.requestsPerSecond;
+  for (const key of keys) $(key).textContent = s.requests ? s[key + "Ms"] + " ms" : "-";
+  $("partial").textContent = percent(s.partial + s.failed, s.requests);
+  $("cache").textContent = percent(s.cacheHits + s.cacheCoalesced, s.cacheHits + s.cacheCoalesced + s.cacheMisses);
+
+  $("providers").replaceChildren(...s.providers.map(p => {
+    const row = document.createElement("tr");
+    const [icon, color, label] = breakers[p.breaker];
+    for (const value of [p.name, label, p.calls, p.failures, p.attempts, p.hedges, p.retries, p.p95Ms])
+      row.insertCell().textContent = value;
+    const dot = document.createElement("span");
+    dot.className = "dot";
+    dot.style.color = color;
+    dot.textContent = icon;
+    row.cells[1].prepend(dot);
+    return row;
+  }));
+
+  history.push({ p50: s.p50Ms, p95: s.p95Ms, p99: s.p99Ms });
+  if (history.length > 120) history.shift();
+  draw();
+}
+
+async function poll() {
+  try {
+    const response = await fetch("/api/stats", { cache: "no-store" });
+    if (!response.ok) throw new Error(response.status);
+    render(await response.json());
+    $("status").textContent = "Live. Data comes from synthetic providers unless you configured others.";
+  } catch {
+    $("status").textContent = "Gateway unreachable; retrying.";
+  }
+  setTimeout(poll, 1000);
+}
+poll();
+</script>
+</body>
+</html>

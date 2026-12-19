@@ -1,0 +1,13 @@
+{
+  "title": "fanout-gateway",
+  "domain": "Backend performance and observability",
+  "summary": "A .NET 10 aggregation gateway over flaky synthetic fare providers, with hedging, circuit breaking, coalescing and measured before/after benchmarks.",
+  "highlights": [
+    "Latency budget with partial results, hedged requests and bounded retries under a shared extra-load budget",
+    "Hand-written circuit breaker and request coalescing, tested with fake time",
+    "OpenTelemetry metrics and traces, live dashboard, and a repeated open-loop benchmark"
+  ],
+  "stack": ["C#", ".NET 10", "ASP.NET Core", "OpenTelemetry", "Prometheus", "xUnit"],
+  "image": "docs/images/dashboard.png",
+  "folder": "fanout-gateway"
+}

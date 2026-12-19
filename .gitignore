@@ -1,0 +1,7 @@
+bin/
+obj/
+bench-out/
+TestResults/
+.vs/
+*.user
+docs/STUDY_NOTES.md

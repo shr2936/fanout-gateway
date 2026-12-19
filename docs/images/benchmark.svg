@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="596" viewBox="0 0 960 596" font-family="system-ui, Segoe UI, sans-serif">
+<rect width="960" height="596" fill="#ffffff"/>
+<text x="16.0" y="24.0" fill="#191919" text-anchor="start" font-size="16">Request latency with one feature off vs on (synthetic providers)</text>
+<rect x="16" y="36" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="32.0" y="45.0" fill="#666666" text-anchor="start" font-size="12">feature off</text>
+<rect x="112" y="36" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="128.0" y="45.0" fill="#666666" text-anchor="start" font-size="12">feature on</text>
+<text x="224.0" y="45.0" fill="#666666" text-anchor="start" font-size="12">bars: median of repetitions; whiskers: min to max</text>
+<text x="16.0" y="74.0" fill="#191919" text-anchor="start" font-size="13">Hedged requests vs a slow tail</text>
+<text x="16.0" y="90.0" fill="#666666" text-anchor="start" font-size="12">downstream calls per request: 4.00 off, 4.19 on</text>
+<line x1="56" x2="456" y1="282.0" y2="282.0" stroke="#c2c2c2"/>
+<text x="50.0" y="286.0" fill="#666666" text-anchor="end" font-size="11">0</text>
+<line x1="56" x2="456" y1="239.5" y2="239.5" stroke="#e7e7e7"/>
+<text x="50.0" y="243.5" fill="#666666" text-anchor="end" font-size="11">200</text>
+<line x1="56" x2="456" y1="197.0" y2="197.0" stroke="#e7e7e7"/>
+<text x="50.0" y="201.0" fill="#666666" text-anchor="end" font-size="11">400</text>
+<line x1="56" x2="456" y1="154.5" y2="154.5" stroke="#e7e7e7"/>
+<text x="50.0" y="158.5" fill="#666666" text-anchor="end" font-size="11">600</text>
+<line x1="56" x2="456" y1="112.0" y2="112.0" stroke="#e7e7e7"/>
+<text x="50.0" y="116.0" fill="#666666" text-anchor="end" font-size="11">800</text>
+<text x="50.0" y="104.0" fill="#666666" text-anchor="end" font-size="11">ms</text>
+<text x="122.7" y="298.0" fill="#666666" text-anchor="middle" font-size="12">p50</text>
+<path d="M83.7 282.0V270.7q0 -4.0 4.0 -4.0h30.0q4.0 0 4.0 4.0V282.0z" fill="#f47230"/>
+<path d="M102.7 266.2V267.2M97.7 266.2h10M97.7 267.2h10" stroke="#191919" fill="none"/>
+<text x="102.7" y="261.2" fill="#191919" text-anchor="middle" font-size="11">72</text>
+<path d="M123.7 282.0V270.1q0 -4.0 4.0 -4.0h30.0q4.0 0 4.0 4.0V282.0z" fill="#257de0"/>
+<path d="M142.7 264.9V267.1M137.7 264.9h10M137.7 267.1h10" stroke="#191919" fill="none"/>
+<text x="142.7" y="259.9" fill="#191919" text-anchor="middle" font-size="11">75</text>
+<text x="256.0" y="298.0" fill="#666666" text-anchor="middle" font-size="12">p95</text>
+<path d="M217.0 282.0V155.0q0 -4.0 4.0 -4.0h30.0q4.0 0 4.0 4.0V282.0z" fill="#f47230"/>
+<path d="M236.0 150.2V151.2M231.0 150.2h10M231.0 151.2h10" stroke="#191919" fill="none"/>
+<text x="236.0" y="145.2" fill="#191919" text-anchor="middle" font-size="11">617</text>
+<path d="M257.0 282.0V238.0q0 -4.0 4.0 -4.0h30.0q4.0 0 4.0 4.0V282.0z" fill="#257de0"/>
+<path d="M276.0 230.9V234.4M271.0 230.9h10M271.0 234.4h10" stroke="#191919" fill="none"/>
+<text x="276.0" y="225.9" fill="#191919" text-anchor="middle" font-size="11">226</text>
+<text x="389.3" y="298.0" fill="#666666" text-anchor="middle" font-size="12">p99</text>
+<path d="M350.3 282.0V152.2q0 -4.0 4.0 -4.0h30.0q4.0 0 4.0 4.0V282.0z" fill="#f47230"/>
+<path d="M369.3 146.5V149.3M364.3 146.5h10M364.3 149.3h10" stroke="#191919" fill="none"/>
+<text x="369.3" y="141.5" fill="#191919" text-anchor="middle" font-size="11">629</text>
+<path d="M390.3 282.0V223.9q0 -4.0 4.0 -4.0h30.0q4.0 0 4.0 4.0V282.0z" fill="#257de0"/>
+<path d="M409.3 151.4V224.3M404.3 151.4h10M404.3 224.3h10" stroke="#191919" fill="none"/>
+<text x="409.3" y="146.4" fill="#191919" text-anchor="middle" font-size="11">292</text>
+<text x="496.0" y="74.0" fill="#191919" text-anchor="start" font-size="13">Request coalescing vs a cache stampede</text>
+<text x="496.0" y="90.0" fill="#666666" text-anchor="start" font-size="12">downstream calls per request: 0.71 off, 0.08 on</text>
+<line x1="536" x2="936" y1="282.0" y2="282.0" stroke="#c2c2c2"/>
+<text x="530.0" y="286.0" fill="#666666" text-anchor="end" font-size="11">0</text>
+<line x1="536" x2="936" y1="239.5" y2="239.5" stroke="#e7e7e7"/>
+<text x="530.0" y="243.5" fill="#666666" text-anchor="end" font-size="11">125</text>
+<line x1="536" x2="936" y1="197.0" y2="197.0" stroke="#e7e7e7"/>
+<text x="530.0" y="201.0" fill="#666666" text-anchor="end" font-size="11">250</text>
+<line x1="536" x2="936" y1="154.5" y2="154.5" stroke="#e7e7e7"/>
+<text x="530.0" y="158.5" fill="#666666" text-anchor="end" font-size="11">375</text>
+<line x1="536" x2="936" y1="112.0" y2="112.0" stroke="#e7e7e7"/>
+<text x="530.0" y="116.0" fill="#666666" text-anchor="end" font-size="11">500</text>
+<text x="530.0" y="104.0" fill="#666666" text-anchor="end" font-size="11">ms</text>
+<text x="602.7" y="298.0" fill="#666666" text-anchor="middle" font-size="12">p50</text>
+<path d="M563.7 282.0V282.0q0 -1.3 1.3 -1.3h35.4q1.3 0 1.3 1.3V282.0z" fill="#f47230"/>
+<path d="M582.7 280.6V281.0M577.7 280.6h10M577.7 281.0h10" stroke="#191919" fill="none"/>
+<text x="582.7" y="275.6" fill="#191919" text-anchor="middle" font-size="11">4</text>
+<path d="M603.7 282.0V282.0q0 -1.0 1.0 -1.0h35.9q1.0 0 1.0 1.0V282.0z" fill="#257de0"/>
+<path d="M622.7 280.5V281.3M617.7 280.5h10M617.7 281.3h10" stroke="#191919" fill="none"/>
+<text x="622.7" y="275.5" fill="#191919" text-anchor="middle" font-size="11">3</text>
+<text x="736.0" y="298.0" fill="#666666" text-anchor="middle" font-size="12">p95</text>
+<path d="M697.0 282.0V174.6q0 -4.0 4.0 -4.0h30.0q4.0 0 4.0 4.0V282.0z" fill="#f47230"/>
+<path d="M716.0 169.7V172.7M711.0 169.7h10M711.0 172.7h10" stroke="#191919" fill="none"/>
+<text x="716.0" y="164.7" fill="#191919" text-anchor="middle" font-size="11">328</text>
+<path d="M737.0 282.0V198.7q0 -4.0 4.0 -4.0h30.0q4.0 0 4.0 4.0V282.0z" fill="#257de0"/>
+<path d="M756.0 192.2V197.4M751.0 192.2h10M751.0 197.4h10" stroke="#191919" fill="none"/>
+<text x="756.0" y="187.2" fill="#191919" text-anchor="middle" font-size="11">257</text>
+<text x="869.3" y="298.0" fill="#666666" text-anchor="middle" font-size="12">p99</text>
+<path d="M830.3 282.0V145.7q0 -4.0 4.0 -4.0h30.0q4.0 0 4.0 4.0V282.0z" fill="#f47230"/>
+<path d="M849.3 136.5V147.5M844.3 136.5h10M844.3 147.5h10" stroke="#191919" fill="none"/>
+<text x="849.3" y="131.5" fill="#191919" text-anchor="middle" font-size="11">413</text>
+<path d="M870.3 282.0V168.0q0 -4.0 4.0 -4.0h30.0q4.0 0 4.0 4.0V282.0z" fill="#257de0"/>
+<path d="M889.3 163.6V169.8M884.3 163.6h10M884.3 169.8h10" stroke="#191919" fill="none"/>
+<text x="889.3" y="158.6" fill="#191919" text-anchor="middle" font-size="11">347</text>
+<text x="16.0" y="344.0" fill="#191919" text-anchor="start" font-size="13">Circuit breaker vs a hung provider</text>
+<text x="16.0" y="360.0" fill="#666666" text-anchor="start" font-size="12">downstream calls per request: 4.00 off, 3.04 on</text>
+<line x1="56" x2="456" y1="552.0" y2="552.0" stroke="#c2c2c2"/>
+<text x="50.0" y="556.0" fill="#666666" text-anchor="end" font-size="11">0</text>
+<line x1="56" x2="456" y1="509.5" y2="509.5" stroke="#e7e7e7"/>
+<text x="50.0" y="513.5" fill="#666666" text-anchor="end" font-size="11">300</text>
+<line x1="56" x2="456" y1="467.0" y2="467.0" stroke="#e7e7e7"/>
+<text x="50.0" y="471.0" fill="#666666" text-anchor="end" font-size="11">600</text>
+<line x1="56" x2="456" y1="424.5" y2="424.5" stroke="#e7e7e7"/>
+<text x="50.0" y="428.5" fill="#666666" text-anchor="end" font-size="11">900</text>
+<line x1="56" x2="456" y1="382.0" y2="382.0" stroke="#e7e7e7"/>
+<text x="50.0" y="386.0" fill="#666666" text-anchor="end" font-size="11">1200</text>
+<text x="50.0" y="374.0" fill="#666666" text-anchor="end" font-size="11">ms</text>
+<text x="122.7" y="568.0" fill="#666666" text-anchor="middle" font-size="12">p50</text>
+<path d="M83.7 552.0V440.3q0 -4.0 4.0 -4.0h30.0q4.0 0 4.0 4.0V552.0z" fill="#f47230"/>
+<path d="M102.7 436.0V436.5M97.7 436.0h10M97.7 436.5h10" stroke="#191919" fill="none"/>
+<text x="102.7" y="431.0" fill="#191919" text-anchor="middle" font-size="11">817</text>
+<path d="M123.7 552.0V546.5q0 -4.0 4.0 -4.0h30.0q4.0 0 4.0 4.0V552.0z" fill="#257de0"/>
+<path d="M142.7 542.3V542.8M137.7 542.3h10M137.7 542.8h10" stroke="#191919" fill="none"/>
+<text x="142.7" y="537.3" fill="#191919" text-anchor="middle" font-size="11">67</text>
+<text x="256.0" y="568.0" fill="#666666" text-anchor="middle" font-size="12">p95</text>
+<path d="M217.0 552.0V437.5q0 -4.0 4.0 -4.0h30.0q4.0 0 4.0 4.0V552.0z" fill="#f47230"/>
+<path d="M236.0 431.0V434.6M231.0 431.0h10M231.0 434.6h10" stroke="#191919" fill="none"/>
+<text x="236.0" y="426.0" fill="#191919" text-anchor="middle" font-size="11">836</text>
+<path d="M257.0 552.0V537.2q0 -4.0 4.0 -4.0h30.0q4.0 0 4.0 4.0V552.0z" fill="#257de0"/>
+<path d="M276.0 531.6V535.4M271.0 531.6h10M271.0 535.4h10" stroke="#191919" fill="none"/>
+<text x="276.0" y="526.6" fill="#191919" text-anchor="middle" font-size="11">133</text>
+<text x="389.3" y="568.0" fill="#666666" text-anchor="middle" font-size="12">p99</text>
+<path d="M350.3 552.0V422.9q0 -4.0 4.0 -4.0h30.0q4.0 0 4.0 4.0V552.0z" fill="#f47230"/>
+<path d="M369.3 415.9V427.4M364.3 415.9h10M364.3 427.4h10" stroke="#191919" fill="none"/>
+<text x="369.3" y="410.9" fill="#191919" text-anchor="middle" font-size="11">940</text>
+<path d="M390.3 552.0V439.5q0 -4.0 4.0 -4.0h30.0q4.0 0 4.0 4.0V552.0z" fill="#257de0"/>
+<path d="M409.3 400.1V436.2M404.3 400.1h10M404.3 436.2h10" stroke="#191919" fill="none"/>
+<text x="409.3" y="395.1" fill="#191919" text-anchor="middle" font-size="11">822</text>
+<text x="496.0" y="344.0" fill="#191919" text-anchor="start" font-size="13">Circuit breaker vs a fast-failing provider</text>
+<text x="496.0" y="360.0" fill="#666666" text-anchor="start" font-size="12">downstream calls per request: 4.21 off, 3.02 on</text>
+<line x1="536" x2="936" y1="552.0" y2="552.0" stroke="#c2c2c2"/>
+<text x="530.0" y="556.0" fill="#666666" text-anchor="end" font-size="11">0</text>
+<line x1="536" x2="936" y1="509.5" y2="509.5" stroke="#e7e7e7"/>
+<text x="530.0" y="513.5" fill="#666666" text-anchor="end" font-size="11">75</text>
+<line x1="536" x2="936" y1="467.0" y2="467.0" stroke="#e7e7e7"/>
+<text x="530.0" y="471.0" fill="#666666" text-anchor="end" font-size="11">150</text>
+<line x1="536" x2="936" y1="424.5" y2="424.5" stroke="#e7e7e7"/>
+<text x="530.0" y="428.5" fill="#666666" text-anchor="end" font-size="11">225</text>
+<line x1="536" x2="936" y1="382.0" y2="382.0" stroke="#e7e7e7"/>
+<text x="530.0" y="386.0" fill="#666666" text-anchor="end" font-size="11">300</text>
+<text x="530.0" y="374.0" fill="#666666" text-anchor="end" font-size="11">ms</text>
+<text x="602.7" y="568.0" fill="#666666" text-anchor="middle" font-size="12">p50</text>
+<path d="M563.7 552.0V518.5q0 -4.0 4.0 -4.0h30.0q4.0 0 4.0 4.0V552.0z" fill="#f47230"/>
+<path d="M582.7 512.5V514.8M577.7 512.5h10M577.7 514.8h10" stroke="#191919" fill="none"/>
+<text x="582.7" y="507.5" fill="#191919" text-anchor="middle" font-size="11">66</text>
+<path d="M603.7 552.0V518.3q0 -4.0 4.0 -4.0h30.0q4.0 0 4.0 4.0V552.0z" fill="#257de0"/>
+<path d="M622.7 513.7V515.1M617.7 513.7h10M617.7 515.1h10" stroke="#191919" fill="none"/>
+<text x="622.7" y="508.7" fill="#191919" text-anchor="middle" font-size="11">67</text>
+<text x="736.0" y="568.0" fill="#666666" text-anchor="middle" font-size="12">p95</text>
+<path d="M697.0 552.0V500.5q0 -4.0 4.0 -4.0h30.0q4.0 0 4.0 4.0V552.0z" fill="#f47230"/>
+<path d="M716.0 489.3V497.9M711.0 489.3h10M711.0 497.9h10" stroke="#191919" fill="none"/>
+<text x="716.0" y="484.3" fill="#191919" text-anchor="middle" font-size="11">98</text>
+<path d="M737.0 552.0V499.5q0 -4.0 4.0 -4.0h30.0q4.0 0 4.0 4.0V552.0z" fill="#257de0"/>
+<path d="M756.0 494.6V498.2M751.0 494.6h10M751.0 498.2h10" stroke="#191919" fill="none"/>
+<text x="756.0" y="489.6" fill="#191919" text-anchor="middle" font-size="11">100</text>
+<text x="869.3" y="568.0" fill="#666666" text-anchor="middle" font-size="12">p99</text>
+<path d="M830.3 552.0V481.9q0 -4.0 4.0 -4.0h30.0q4.0 0 4.0 4.0V552.0z" fill="#f47230"/>
+<path d="M849.3 431.3V486.4M844.3 431.3h10M844.3 486.4h10" stroke="#191919" fill="none"/>
+<text x="849.3" y="426.3" fill="#191919" text-anchor="middle" font-size="11">131</text>
+<path d="M870.3 552.0V469.6q0 -4.0 4.0 -4.0h30.0q4.0 0 4.0 4.0V552.0z" fill="#257de0"/>
+<path d="M889.3 449.6V481.1M884.3 449.6h10M884.3 481.1h10" stroke="#191919" fill="none"/>
+<text x="889.3" y="444.6" fill="#191919" text-anchor="middle" font-size="11">153</text>
+</svg>
